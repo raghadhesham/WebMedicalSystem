@@ -4,6 +4,27 @@ from typing import List, Optional, Literal
 from enum import Enum
 
 
+class Role(str, Enum):
+    PATIENT = "patient"
+    DOCTOR = "doctor"
+    ADMIN = "admin"
+
+# Medical Record Schemas
+class MedicalRecordBase(BaseModel):
+    diagnosis: str
+    treatment: Optional[str] = None
+    prescription: Optional[str] = None
+    record_date: Optional[datetime] = None
+
+class MedicalRecordCreate(MedicalRecordBase):
+    patient_id: int
+
+class MedicalRecordUpdate(BaseModel):
+    diagnosis: Optional[str] = None
+    treatment: Optional[str] = None
+    prescription: Optional[str] = None
+    record_date: Optional[datetime] = None
+
 # --- Enums for controlled vocabularies ---
 class AppointmentStatus(str, Enum):
     BOOKED = "Booked"

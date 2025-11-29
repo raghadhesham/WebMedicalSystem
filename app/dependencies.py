@@ -110,13 +110,13 @@ class MockAppointmentRepository(AppointmentRepository):
 # The FastAPI developer will use these functions without needing to know the implementation details.
 
 # Placeholder for the database session dependency your SQL colleague will create.
-# from .database import SessionLocal
-# def get_db():
-#     db = SessionLocal()
-#     try:
-#         yield db
-#     finally:
-#         db.close()
+from creaate_db import SessionLocal
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def get_appointment_repository() -> AppointmentRepository:
