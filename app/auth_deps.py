@@ -1,14 +1,16 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-from models import User, Role
-from dependencies import get_db
+from db.models import User, Role
+from app.dependencies import get_db
+import secrets
 
 security = HTTPBearer()
 
+
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security), 
-    db: Session = Depends(get_db)
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    db: Session = Depends(get_db),
 ):
     """
     Simple token-based authentication using user ID from token
@@ -19,43 +21,48 @@ def get_current_user(
         token = credentials.credentials
         if not token.startswith("user_"):
             raise ValueError("Invalid token format")
-        
+
         user_id = int(token[5:])  # Remove "user_" prefix
-        
+
         user = db.query(User).filter(User.user_id == user_id).first()
-        
+
         if not user:
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User not found"
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
             )
         return user
-        
+
     except (ValueError, IndexError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication token"
+            detail="Invalid authentication token",
         )
+
 
 def require_role(required_role_name: str):
     """
     Role checker that matches the Role model structure.
     In your models, Role has 'role_name' column, not an Enum.
     """
+
     def role_checker(current_user: User = Depends(get_current_user)):
         # Check if user's role matches the required role name
-        if not current_user.role or current_user.role.role_name != required_role_name:
+        if not current_user.role or not secrets.compare_digest(
+            current_user.role.role_name, required_role_name
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Requires {required_role_name} role"
+                detail=f"Requires {required_role_name} role",
             )
         return current_user
+
     return role_checker
 
+
 # Specific role dependencies - using string role names that match your Role model
-require_patient = require_role("PATIENT") 
-require_doctor = require_role("DOCTOR")    
-require_admin = require_role("ADMIN")      
+require_patient = require_role("PATIENT")
+require_doctor = require_role("DOCTOR")
+require_admin = require_role("ADMIN")
 
 ## Alternative approach if you want to use role IDs instead of names:
 # def require_role_id(required_role_id: int):

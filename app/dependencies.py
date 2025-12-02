@@ -10,10 +10,11 @@ from app.schemas import (
 )
 from datetime import datetime, date, timedelta, time
 from typing import List, Optional
-
+from sqlalchemy.orm import Session
 # --- CONFIGURATION ---
 # Change this to "SQL" to use the real database implementation once it's ready.
 REPOSITORY_IMPLEMENTATION = "MOCK"  # Options: "MOCK", "SQL"
+
 
 
 # --- MOCK REPOSITORY IMPLEMENTATION (For Testing/Development) ---
@@ -110,7 +111,9 @@ class MockAppointmentRepository(AppointmentRepository):
 # The FastAPI developer will use these functions without needing to know the implementation details.
 
 # Placeholder for the database session dependency your SQL colleague will create.
-from creaate_db import SessionLocal
+from db.session import SessionLocal
+
+
 def get_db():
     db = SessionLocal()
     try:
@@ -119,11 +122,14 @@ def get_db():
         db.close()
 
 
-def get_appointment_repository() -> AppointmentRepository:
+def get_appointment_repository(
+    db: Session = Depends(get_db),
+) -> AppointmentRepository:
     """Provides the repository instance. Easily swappable."""
     if REPOSITORY_IMPLEMENTATION == "SQL":
-        # return SQLAppointmentRepository(db_session=next(get_db())) # This is how it will be used
-        raise NotImplementedError("SQL Repository is not fully configured yet.")
+        # This is the correct way to inject the session.
+        # The 'db' session is managed by FastAPI's dependency injection.
+        return SQLAppointmentRepository(db_session=db)
     return MockAppointmentRepository()  # Default to Mock for development
 
 

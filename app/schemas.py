@@ -13,6 +13,7 @@ class Role(str, Enum):
 class MedicalRecordBase(BaseModel):
     diagnosis: str
     treatment: Optional[str] = None
+    notes: Optional[str] = None
     prescription: Optional[str] = None
     record_date: Optional[datetime] = None
 
@@ -22,6 +23,7 @@ class MedicalRecordCreate(MedicalRecordBase):
 class MedicalRecordUpdate(BaseModel):
     diagnosis: Optional[str] = None
     treatment: Optional[str] = None
+    notes: Optional[str] = None
     prescription: Optional[str] = None
     record_date: Optional[datetime] = None
 

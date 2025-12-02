@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc
-import models as models
+import db.models as models
 from datetime import datetime, timedelta, date
 from typing import List, Dict
 
